@@ -2,6 +2,36 @@
 
 本插件遵循语义化版本。版本号描述的是**适配层**的变化，与上游 REA 的版本无关。
 
+## 0.1.1 — 2026-12-04
+
+首次发布后在真实宿主里挂载、并按真实机器输出校正的三处修补。
+
+### 状态路由补上技能计数
+
+`/dsh-plugin-rea-kit/status` 之前只报工具，无法确认四份技能有没有被宿主接受。现在返回：
+
+```json
+"skills": { "registered": 4, "names": ["rea-android", "rea-native", "rea-triage", "rea-web"] }
+```
+
+宿主没挂 `skills` 服务时该项为 0——这是可观测的降级，不是静默失败。
+
+### 与档位无关的失败不再挂档位前缀
+
+引擎缺失原先报 `[hot-cold] no REA engine found: …`。`hot-cold` 只是「先试的目录档位」，
+把它缀在「没装引擎」前面会把人引向错误的方向。现在仅在**真的尝试了多个档位**时才加前缀。
+
+### 浏览器探测改查安装位置，不只查 PATH
+
+实测这台机器上 `doctor` 报「没有 Chrome」，而 Chrome 就在
+`C:\Program Files\Google\Chrome\Application\chrome.exe` —— 安装器不把它放进 PATH。
+现在按平台探测标准位置（Windows 的 `PROGRAMFILES` / `LOCALAPPDATA`、macOS 的
+`/Applications/*.app/Contents/MacOS/*`、Linux 的常见命令名），实测输出：
+
+```
+[ok  ] Browser (website observation)  C:\Program Files\Google\Chrome\Application\chrome.exe
+```
+
 ## 0.1.0 — 2026-12-04
 
 第一个版本。目标是把两件事做进同一个插件：把上游 REA 的 MCP 能力变成 DSH 原生工具，

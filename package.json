@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-rea-kit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "REA Kit for DeepSeek Harness: mounts the upstream REA MCP server in-process as native rea_* tools, ships a Chinese-first reverse-engineering index (97 repos) as searchable tools, and diagnoses the engine offline. No machine paths, no provisioning script. · 把上游 REA 的 MCP 直接变成 DSH 原生工具，并内置中文逆向资源索引与离线体检。",
   "type": "module",
   "main": "./index.mjs",
