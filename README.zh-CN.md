@@ -46,7 +46,7 @@ REA Kit doctor · win32/x64 · node v24.21.0
 
 ```bash
 # 1) 装插件（市场里搜 dsh-plugin-rea-kit，或直接：）
-dsh plugin --profile <profile> add github:cat-clash/dsh-plugin-rea-kit
+dsh plugin --profile <profile> add github:nircikt/dsh-plugin-rea-kit
 
 # 2) 装引擎（二选一）
 npm install --global rea-agents        # 全局
@@ -187,4 +187,4 @@ rea-kit mcp               # 以 stdio MCP 服务端运行（给 Claude/Cursor/Co
 
 ## License
 
-MIT © cat-clash
+MIT © nircikt

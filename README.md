@@ -49,7 +49,7 @@ Upstream bugs belong in upstream's tracker.
 
 ```bash
 # 1) the plugin
-dsh plugin --profile <profile> add github:cat-clash/dsh-plugin-rea-kit
+dsh plugin --profile <profile> add github:nircikt/dsh-plugin-rea-kit
 
 # 2) the engine, either way
 npm install --global rea-agents       # global
@@ -189,4 +189,4 @@ Measured comparison and the exact failure modes: [docs/comparison.md](docs/compa
 
 ## License
 
-MIT © cat-clash
+MIT © nircikt
