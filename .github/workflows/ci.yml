@@ -1,0 +1,58 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: node ${{ matrix.node }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: ['22', '24']
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: install
+        run: npm install --no-audit --no-fund
+
+      - name: test
+        run: npm test
+
+      # The plugin must load and answer without an engine present: that is the
+      # whole point of the package, and it is the one property CI can prove on a
+      # runner that has no REA, no JDK and no Ghidra.
+      - name: doctor without an engine
+        run: node bin/rea-kit.mjs doctor --json > doctor.json; node -e "const r=require('./doctor.json'); console.log(JSON.stringify(r.summary)); if(r.checks.find(c=>c.id==='rea').status!=='fail') { throw new Error('the engine check must fail on a clean runner') }"
+
+      - name: index is complete
+        run: node -e "const r=require('./catalog/repos.json'); if(r.length!==97) throw new Error('expected 97 entries, got '+r.length); console.log('entries', r.length)"
+
+      - name: patch declares no machine path
+        shell: bash
+        run: |
+          if grep -nE '!!js|DSH_HOME|[A-Za-z]:\\\\|/home/|/Users/' cordis.patch.yml; then
+            echo "cordis.patch.yml must not contain an expression or a machine path"
+            exit 1
+          fi
+          echo "patch is path-free"
+
+  package:
+    name: package contents
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm pack --dry-run

@@ -1,0 +1,16 @@
+{
+  "name": "nircikt/REA snapshot",
+  "upstream": "https://github.com/nircikt/REA",
+  "upstreamHead": "e40d94112a73e26f439e021c443f63f91a44e950",
+  "upstreamLicense": "MIT",
+  "snapshottedAt": "2026-12-04T06:40:00+08:00",
+  "entryCount": 97,
+  "summaries": 98,
+  "usageExtracts": true,
+  "consumer": "dsh-plugin-rea-kit",
+  "notes": [
+    "repos.json is copied verbatim; the record schema is upstream's.",
+    "Summaries live under catalog/summaries/ mirroring docs/summaries/.",
+    "This manifest records provenance only; upstream owns the data and its accuracy."
+  ]
+}

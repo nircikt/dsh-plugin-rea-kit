@@ -1,0 +1,65 @@
+{
+  "name": "dsh-plugin-rea-kit",
+  "version": "0.1.0",
+  "description": "REA Kit for DeepSeek Harness: mounts the upstream REA MCP server in-process as native rea_* tools, ships a Chinese-first reverse-engineering index (97 repos) as searchable tools, and diagnoses the engine offline. No machine paths, no provisioning script. · 把上游 REA 的 MCP 直接变成 DSH 原生工具，并内置中文逆向资源索引与离线体检。",
+  "type": "module",
+  "main": "./index.mjs",
+  "exports": {
+    ".": "./index.mjs",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "rea-kit": "./bin/rea-kit.mjs"
+  },
+  "files": [
+    "cordis.patch.yml",
+    "index.mjs",
+    "lib/",
+    "bin/",
+    "catalog/",
+    "skills/",
+    "docs/",
+    "README.md",
+    "README.zh-CN.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "scripts": {
+    "test": "node --test --test-timeout=25000 \"test/*.test.mjs\"",
+    "doctor": "node bin/rea-kit.mjs doctor",
+    "index": "node bin/rea-kit.mjs index"
+  },
+  "engines": {
+    "node": ">=20.11.0",
+    "dsh": ">=0.1.7-rc.2 <0.3.0-0"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "cordis",
+    "cordis-plugin",
+    "rea",
+    "reverse-engineering",
+    "mcp",
+    "ghidra",
+    "binary-analysis",
+    "awesome-list"
+  ],
+  "author": "cat-clash",
+  "license": "MIT",
+  "homepage": "https://github.com/cat-clash/dsh-plugin-rea-kit",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cat-clash/dsh-plugin-rea-kit.git"
+  },
+  "bugs": {
+    "url": "https://github.com/cat-clash/dsh-plugin-rea-kit/issues"
+  }
+}

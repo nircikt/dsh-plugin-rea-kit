@@ -1,0 +1,33 @@
+# NOTICE
+
+dsh-plugin-rea-kit is a third-party adapter. It is not affiliated with, and is
+not maintained by, the projects below. All analysis capability belongs to
+upstream, and every upstream problem belongs to that project's tracker.
+
+## Upstream analysis engine
+
+**REA — Reverse Engineer Anything** · [github.com/morluto/rea](https://github.com/morluto/rea)
+· npm: `rea-agents` · MIT.
+
+This plugin mounts REA's stdio MCP server as a child process and re-exports its
+tools. It does not vendor, patch, or bundle REA. Install it separately; REA's
+own problems go to REA's tracker.
+
+## Upstream data snapshot
+
+The bundled `catalog/` directory is a verbatim snapshot of
+[github.com/nircikt/REA](https://github.com/nircikt/REA) (MIT), a Chinese-first,
+machine-readable index of 97 AI-assisted reverse-engineering repositories. See
+`catalog/ATTRIBUTION.md` for the commit and file-level provenance.
+
+## Not shipped
+
+No third-party toolchain is bundled by this plugin. Ghidra, JADX, adb, Apktool,
+Binwalk and friends are provisioned by you or by upstream's own setup, and this
+plugin only reports what it finds — it never downloads them.
+
+## License
+
+This plugin is MIT. Upstream REA is MIT. The index data is MIT. Each third-party
+project in the index keeps its own license, which is stated on its row in
+`catalog/repos.json`.

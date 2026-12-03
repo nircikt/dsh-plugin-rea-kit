@@ -1,0 +1,24 @@
+# dsh-plugin-rea-kit — one row, resolved by package name.
+#
+# There is deliberately no `@deepseek-ai/dsh-mcp-client` row here. This plugin
+# does not hand the host a command line to run: it speaks the MCP wire protocol
+# itself, in-process, and re-exports upstream REA's tools as native `rea_*`
+# tools on `ctx.tools`. Consequences, all measured:
+#
+#   * No absolute path can rot. The row names a package, and the loader resolves
+#     it from the profile that installed it. Nothing is mirrored into DSH_HOME,
+#     so a market upgrade cannot leave a stale launcher behind.
+#   * A missing engine is a tool result, not silence. `rea_kit_status` and
+#     `rea_kit_doctor` always load; upstream tools appear once the engine
+#     answers `initialize`.
+#   * One `serverName` is one plugin. Coexistence with a `mcp__rea__*` row from
+#     another adapter is detectable: `rea_kit_status` reports duplicate
+#     registrations instead of racing them for the same target.
+#
+# No `!!js` expression, no backslash-escaping hazard, no home-directory guess.
+# Runtime knobs live in `<DSH_HOME>/plugins/rea-kit/config.json` and in the
+# `REA_KIT_*` environment variables, never in this file.
+
+- insert:
+    - id: rea-kit
+      name: 'dsh-plugin-rea-kit'
