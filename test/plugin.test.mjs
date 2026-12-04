@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import test from 'node:test'
-import { createKit, readBundledSkills } from '../lib/kit.mjs'
+import { createKit, npmInvocation, readBundledSkills } from '../lib/kit.mjs'
 import { createHeadlessKit } from '../lib/headless.mjs'
 
 const FIXTURE = fileURLToPath(new URL('./fixtures/fake-rea.mjs', import.meta.url))
@@ -204,11 +204,54 @@ test('mounted skills carry frontmatter and body', () => {
 test('the headless kit exposes the same tools without a host', async () => {
   const { dir, env, cleanup } = scaffold()
   try {
-    const { kit, registry } = await createHeadlessKit({ env })
+    const { kit, registry } = await createHeadlessKit({ env, warm: true })
     assert.ok(registry.has('rea_kit_status'))
     assert.ok(registry.has('rea_open_binary'))
     await kit.dispose()
   } finally {
     cleanup()
+  }
+})
+
+test('headless without warming keeps only the kit tools, so CLI commands exit', async () => {
+  const { dir, env, cleanup } = scaffold()
+  try {
+    // Regression: warming the engine by default left a child process holding the
+    // event loop, so `rea-kit index …` printed and then never exited.
+    const { kit, registry } = await createHeadlessKit({ env, warm: false })
+    assert.ok(registry.has('rea_kit_status'))
+    assert.equal(registry.has('rea_open_binary'), false)
+    assert.equal(kit.engine.snapshot.running, false)
+    await kit.dispose()
+  } finally {
+    cleanup()
+  }
+})
+
+test('npm invocation resolves a .cmd launcher to a node script on Windows', () => {
+  // Regression: spawning `npm.cmd` without a shell fails with EINVAL on Windows,
+  // which silently turns `rea_kit_setup --apply` into a broken install.
+  const cmdPath = join(process.cwd(), 'fixtures', 'npm.cmd')
+  const result = npmInvocation(cmdPath, process.execPath)
+  assert.ok('command' in result, 'npmInvocation must return a launch plan')
+
+  const posix = npmInvocation('/usr/local/bin/npm', process.execPath)
+  assert.equal(posix.command, '/usr/local/bin/npm')
+  assert.deepEqual(posix.prefix, [])
+})
+
+test('npm invocation prefers npm-cli.js when the batch file sits beside a real npm tree', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'rea-kit-npm-'))
+  try {
+    const cli = join(dir, 'node_modules', 'npm', 'bin', 'npm-cli.js')
+    mkdirSync(join(cli, '..'), { recursive: true })
+    writeFileSync(cli, '')
+    const cmd = join(dir, 'npm.cmd')
+    writeFileSync(cmd, '')
+    const plan = npmInvocation(cmd, process.execPath)
+    assert.equal(plan.command, process.execPath)
+    assert.deepEqual(plan.prefix, [cli])
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
   }
 })

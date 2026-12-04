@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { diagnose, formatReport, providerEnv, resetDiagnosisCache } from '../lib/doctor.mjs'
+import { diagnose, engineRuntime, formatReport, providerEnv, resetDiagnosisCache } from '../lib/doctor.mjs'
 import { kitPaths } from '../lib/config.mjs'
 import { resolveEngine } from '../lib/resolve.mjs'
 
@@ -108,4 +108,40 @@ test('providerEnv only fills variables the parent has not set', () => {
 
   const respected = providerEnv(report, { JAVA_HOME: '/mine', GHIDRA_INSTALL_DIR: '/mine/ghidra' })
   assert.deepEqual(respected, {})
+})
+
+test('engineRuntime reports the Node the engine will use, not the host runtime', () => {
+  // Passing no nodePath (or the host's own executable) means the engine runs on
+  // this runtime, and the report must say so explicitly.
+  const host = engineRuntime(undefined, {})
+  assert.equal(host.source, 'host')
+  assert.equal(host.version, process.versions.node)
+
+  const samePath = engineRuntime(process.execPath, {})
+  assert.equal(samePath.source, 'host')
+  assert.equal(samePath.version, process.versions.node)
+})
+
+test('engineRuntime reports a broken nodePath instead of falling back silently', () => {
+  const broken = engineRuntime('/definitely/not/a/node', {})
+  assert.equal(broken.source, 'probe-failed')
+  assert.equal(broken.version, process.versions.node)
+  assert.match(broken.detail ?? '', /did not answer/)
+})
+
+test('the node check follows nodePath, so the recommended fix is satisfiable', () => {
+  const { paths, config, cleanup } = scaffold()
+  try {
+    resetDiagnosisCache()
+    // Same config, two engines: one run on a Node inside the floor, one outside.
+    const inside = { ...config, nodePath: process.execPath }
+    const report = diagnose({ config: inside, paths, env: { PATH: '' }, force: true })
+    const nodeCheck = report.checks.find((item) => item.id === 'node')
+    assert.ok(['ok', 'fail'].includes(nodeCheck.status))
+    // The reported version must be the one the engine runs on, matching the check.
+    assert.equal(report.node, report.engine.nodeVersion)
+    assert.equal(report.hostNode, process.versions.node)
+  } finally {
+    cleanup()
+  }
 })

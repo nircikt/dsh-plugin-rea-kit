@@ -2,6 +2,40 @@
 
 本插件遵循语义化版本。版本号描述的是**适配层**的变化，与上游 REA 的版本无关。
 
+## 0.1.2 — 2026-12-04
+
+把引擎真正装到本机并跑通之后发现的三处硬伤。都是**真实环境下才暴露**的。
+
+### 引擎 Node 判定的自相矛盾（严重）
+
+`rea_kit_doctor` 的 Node 检查用的是**执行插件本身那个 Node**（`process.versions.node`），
+而引擎子进程实际用的是 `config.nodePath`。结果：按它给的建议设置 `nodePath` 之后，
+检查依然显示红。建议无法被满足，等于自相矛盾。
+
+现在检查的是**引擎将要运行的那个 Node**，并单独报告执行插件的宿主版本：
+
+```
+[ok  ] Node.js (engine runtime)  v24.22.1 — 24.22.1 satisfies ^24.22.1 (nodePath)
+```
+
+报告里同时给出 `node`（引擎用的那个）与 `hostNode`（宿主用的），`nodePath` 不应答 `-v` 时
+明确报 `probe-failed`，而不是静默回退。
+
+### Windows 上 `rea_kit_setup --apply` 装不上
+
+安装调用把 `npm` 直接交给 `spawn`。Windows 上 `npm` 是 `npm.cmd`，**不加 shell 的 spawn 无法
+执行批处理文件（EINVAL）** —— 这正是上游 REA 在 Windows 上无法用 Apktool 的同一个坑。
+
+现在识别 `.cmd`/`.bat`，转而用已校验过的 Node 去跑 `npm-cli.js`。
+
+### CLI 命令打印完不退出
+
+`rea-kit index …`、`rea-kit status` 热启动引擎后不释放子进程，事件循环被子进程占住，
+命令**打印完但永不退出**。实测 `rea-kit status` 卡住 3 分钟以上。
+
+现在只有 `status` 和 `mcp` 需要引擎，其余命令不再为它们付启动引擎的代价，
+且所有命令统一在退出前释放引擎。实测 `rea-kit status` 从「卡住」变为 **1 秒、exit 0**。
+
 ## 0.1.1 — 2026-12-04
 
 首次发布后在真实宿主里挂载、并按真实机器输出校正的三处修补。
