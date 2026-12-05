@@ -2,6 +2,39 @@
 
 本插件遵循语义化版本。版本号描述的是**适配层**的变化，与上游 REA 的版本无关。
 
+## 0.1.3 — 2026-12-05
+
+修复 8 个 `rea_kit_*` 工具的参数 schema 不是合法 JSON Schema 的问题。
+
+### 现象
+
+`rea_kit_*` 工具的 `parameters` 直接写成了**裸属性字典**
+（`parameters: {}`、`parameters: { verbose: {...} }`），没有
+`{"type":"object","properties":{...}}` 包装；部分工具还把 `required: true`
+写进了属性条目内部（非标准位置）。严格校验参数 schema 的网关
+（实测：腾讯 Marvis `/v1/chat/completions`）对这种形状直接回
+`400 {"code":3000101,"msg":"invalid parameter"}`，任何带 rea_kit 工具的
+会话在该网关上整轮失败。
+
+### 修复
+
+`lib/tools.mjs` 的 8 个工具定义全部改成标准 JSON Schema：
+
+- `parameters` 一律 `{ type: 'object', properties: {...} }`；
+- `required: true` 改为顶层 `required: ['field']` 数组（`rea_kit_index_detail` /
+  `rea_kit_plan` / `rea_kit_call`）；
+- `rea_kit_status` 的空 `{}` 改为 `{ type: 'object', properties: {} }`。
+
+上游 MCP 代理工具（`narrowSchema(inputSchema)`）本来就是标准形状，不受影响。
+
+### 验证
+
+- `node --check lib/tools.mjs` rc=0；
+- `createKitTools({})` 实际构建 8 个定义，8/8 `type=object` 且 `properties` 为对象，
+  required 数组位置正确；
+- 端到端（经 magpie 网关打腾讯 Marvis）：修复前裸 schema 工具 400 3000101，
+  修复后同一请求 200。
+
 ## 0.1.2 — 2026-12-04
 
 把引擎真正装到本机并跑通之后发现的三处硬伤。都是**真实环境下才暴露**的。
